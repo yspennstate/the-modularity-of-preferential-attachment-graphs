@@ -1,0 +1,29 @@
+identity: 96 random cases, largest |R| / bound = 0.051
+g' = 2c: error 1.1e-07; one step = 1: error 8.9e-16; max g: error 1.7e-16
+delta = -0.2, h = 10: largest (E - 1)/z^2 = -0.0532
+delta = -0.5, h = 30: largest (E - 1)/z^2 = -0.0567
+delta = -0.7, h = 100: largest (E - 1)/z^2 = -0.0307
+h =  2: r_h = 0.77994, l_h -> 1/h
+h =  3: r_h = 0.65210, l_h -> 1/h
+h =  4: r_h = 0.57100, l_h >= 0.28935 (k = 6)
+h =  5: r_h = 0.51399, l_h >= 0.26239 (k = 7)
+h =  6: r_h = 0.47117, l_h >= 0.23819 (k = 8)
+h =  7: r_h = 0.43751, l_h >= 0.21737 (k = 9)
+h =  8: r_h = 0.41015, l_h >= 0.19992 (k = 9)
+h = 10: r_h = 0.36796, l_h >= 0.17786 (k = 7)
+h = 20: r_h = 0.26174, l_h >= 0.12288 (k = 6)
+h = 50: r_h = 0.16613, l_h >= 0.07621 (k = 6)
+m_k / sqrt(k), k = 2..8: 0.3989 0.4886 0.5147 0.5201 0.5173 0.5111 0.5033
+delta = 0.5: best c = 0.1910, 2(c - nu(c)^2) = 0.03723
+delta = 1: best c = 0.2010, 2(c - nu(c)^2) = 0.05887
+delta = 2: best c = 0.2126, 2(c - nu(c)^2) = 0.08310
+delta = 4: best c = 0.2230, 2(c - nu(c)^2) = 0.10470
+delta = 8: best c = 0.2308, 2(c - nu(c)^2) = 0.12041
+delta = None: best c = 0.2414, 2(c - nu(c)^2) = 0.14174
+uniform attachment, cuts 0.155 and 0.331: 0.14452
+oldest quarter, delta = -0.5: simulated -0.0715, limit -0.0724
+oldest quarter, delta = 0.0: simulated 0.0021, limit 0.0000
+oldest quarter, delta = 0.5: simulated 0.0345, limit 0.0361
+oldest quarter, delta = 4.0: simulated 0.1055, limit 0.1041
+oldest quarter, delta = None: simulated 0.1420, limit 0.1417
+all checks passed

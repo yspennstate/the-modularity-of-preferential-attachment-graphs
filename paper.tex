@@ -1,0 +1,708 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{array}
+\usepackage{booktabs}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise]{cleveref}
+\setlength{\emergencystretch}{1.6em}
+\hypersetup{pdftitle={The modularity of preferential attachment graphs},
+  pdfauthor={Yitzchak Shmalo}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\crefname{theorem}{Theorem}{Theorems}
+\crefname{corollary}{Corollary}{Corollaries}
+\crefname{lemma}{Lemma}{Lemmas}
+\crefname{definition}{Definition}{Definitions}
+\crefname{section}{Section}{Sections}
+\crefname{table}{Table}{Tables}
+
+\newcommand{\Prob}{\mathbf P}
+\newcommand{\E}{\mathbf E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cQ}{\Phi}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\modu}{\operatorname{mod}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\Mult}{\operatorname{Mult}}
+\newcommand{\artanh}{\operatorname{artanh}}
+\newcommand{\Gt}{\widetilde G}
+\newcommand{\Gb}{\widehat G}
+
+\title{The modularity of preferential attachment graphs}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of
+Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel.}}
+\date{December 22, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $G_n^h$ be the preferential attachment graph with $n$ vertices in which every new vertex sends $h$ edges. We prove that for
+every $h\ge2$ the modularity of $G_n^h$ is, with probability tending to one as $n\to\infty$, at most $r_h+o(1)$, where $r_h\in(0,1)$ is given
+by $(1+r_h)\ln(1+r_h)+(1-r_h)\ln(1-r_h)=(2\ln2)/h$. In particular $r_h<\sqrt{2\ln 2}\,h^{-1/2}$. Together with a lower bound of Prokhorenkova,
+Pra\l at and Raigorodskii this shows that the modularity has order $h^{-1/2}$, as they expected and as Rybarczyk and Sulkowska conjectured. We also treat affine attachment,
+where each edge chooses its target with probability proportional to the degree plus a constant $\delta>-1$ before the vertices are formed by merging groups of $h$. There the sign of $\delta$ decides.
+For $-1<\delta\le0$ the modularity has order $h^{-1/2}$. For $\delta>0$, and for uniform attachment, it differs by $O(h^{-1/2})$ from a positive constant that does not depend on $h$. The constant is the
+value of a variational problem on the unit interval.
+\end{abstract}
+
+\noindent\textit{2020 Mathematics Subject Classification.} 05C80, 05C82, 60C05, 60G42.
+
+\noindent\textit{Keywords.} Modularity, preferential attachment, uniform attachment, random graph, community structure, martingale.
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The question}
+Let $G$ be a finite graph with vertex set $V$, possibly with loops and multiple edges, and let $e(G)\ge1$ be the number of its edges. For $S\subseteq V$ let $e(S)$ be the
+number of edges with both ends in $S$ and let $\vol(S)$ be the sum of the degrees of the vertices of $S$. A loop counts once in $e(S)$ and twice in degrees. The
+\emph{modularity} of $G$, introduced by Newman and Girvan~\cite{NG}, is
+\begin{equation}\label{eq:mod}
+ \modu(G)=\max_{\cP}\sum_{S\in\cP}\Bigl[\frac{e(S)}{e(G)}-\Bigl(\frac{\vol(S)}{\vol(V)}\Bigr)^2\Bigr],
+\end{equation}
+where $\cP$ runs over the partitions of $V$. It lies in $[0,1)$ and is used to measure how well a graph splits into communities. The sum in \eqref{eq:mod} is the
+\emph{score} of $\cP$.
+
+The graph $G_n^h$ of Bollob\'as, Riordan, Spencer and Tusn\'ady~\cite{BRST} is built from $N=hn$ \emph{mini-vertices}. Mini-vertex $1$ has a loop. For $t\ge2$
+mini-vertex $t$ sends one edge to a mini-vertex $s<t$ with probability $\deg_{t-1}(s)/(2t-1)$ and to itself with probability $1/(2t-1)$, where $\deg_{t-1}$ is
+the degree before step $t$. Then mini-vertices $h(i-1)+1,\dots,hi$ are merged into vertex $i$, for $i=1,\dots,n$. We say that an event holds \emph{whp} if its
+probability tends to $1$ as $n\to\infty$ while $h$ and all other parameters are fixed.
+
+Prokhorenkova, Pra\l at and Raigorodskii~\cite{PPR} studied $\modu(G_n^h)$ and expected it to have order $h^{-1/2}$. Rybarczyk and
+Sulkowska~\cite[Conjecture~4]{RS} state this as a conjecture and attribute it to~\cite{PPR}. It is also stated in the proof language Lean in~\cite{FP}:
+\begin{equation}\label{eq:conj}
+ \text{whp}\quad \modu(G_n^h)=\Theta\bigl(h^{-1/2}\bigr).
+\end{equation}
+
+\subsection{What was known}\label{sec:known}
+The lower bound in \eqref{eq:conj} is due to Prokhorenkova, Pra\l at and Raigorodskii~\cite[Theorem~12]{PPR}: for every fixed $h$, whp
+\begin{equation}\label{eq:PPR}
+ \modu(G_n^h)\ge \frac1h\,\E\Bigl|X_h-\frac h2\Bigr|-o(1),\qquad X_h \text{ binomial with parameters } h,\tfrac12 .
+\end{equation}
+They colour the vertices with two colours as the graph grows and give each new vertex the colour that is more frequent among its neighbours. They also show that whp $\modu(G_n^h)\ge1/h-o(1)$
+\cite[Theorem~10]{PPR}, which is the larger of the two bounds for $h\le6$. Agdur, Kam\v cev and
+Skerman~\cite[Theorem~4.4]{AKS} proved a lower bound $c\,h^{-1/2}$ from the degree sequence alone, for affine attachment with every $\delta\in(-1,1)$ in the
+notation of \cref{sec:affineintro}, after removal of loops and multiple edges.
+
+For the upper bound, Rybarczyk and Sulkowska~\cite[Theorem~5]{RS} proved that whp $\modu(G_n^h)=O(\sqrt{\ln h}\,h^{-1/2})$.
+McDiarmid, Rybarczyk, Skerman and Sulkowska~\cite[Corollary~1.10]{MRSS} proved that whp $\modu(G_n^h)\le0.92383$ for every $h\ge2$, which is the smaller of the two bounds
+for $2\le h\le959$. The survey of McDiarmid and Skerman~\cite[Theorem~5.1]{MS} lists the lower bound of order $h^{-1/2}$ and the upper bound of order $\sqrt{\ln h}\,h^{-1/2}$.
+
+Rybarczyk and Sulkowska use a lemma of Dinh and Thai~\cite{DT} by which it suffices to consider partitions into two parts. They then control $\vol(S)$ and $e(S)$ separately, for all $S$ at once. The volume of a set
+is a sum in which an early edge has a large influence, and this costs the factor $\sqrt{\ln h}$. We keep the step to two parts and the union over all $S$, but we work with the
+difference
+\begin{equation}\label{eq:D}
+ D(S)=e(S)-\frac{\vol(S)^2}{4N}
+\end{equation}
+directly. Let $a_t,b_t\in\{0,1\}$ indicate whether the source and the target of the $t$-th edge belong to $S$, and let $x_t$ be the share of $S$ in the volume before step $t$. Then
+\begin{equation}\label{eq:idea}
+ D(S)=\sum_{t=1}^N(a_t-x_t)(b_t-x_t)+O(\ln N),
+\end{equation}
+and in $G_n^h$ the conditional mean of $b_t$ is $x_t+O(1/t)$. So $D(S)$ is a martingale with bounded differences up to $O(\ln N)$, and the influence of the early edges has
+cancelled. There are $N=hn$ steps but only $2^n$ sets, and this gives the factor $h^{-1/2}$.
+
+\subsection{Results for \texorpdfstring{$G_n^h$}{the graph G}}
+For $0\le r\le1$ let
+\[
+ I(r)=\tfrac12\bigl[(1+r)\ln(1+r)+(1-r)\ln(1-r)\bigr],\qquad 0\ln0=0 .
+\]
+The function $I$ increases from $0$ to $\ln2$. Let $r_h\in(0,1]$ be the solution of $I(r_h)=(\ln2)/h$. Since $I(r)=\sum_{j\ge1}r^{2j}/(2j(2j-1))>r^2/2$ for $r>0$, we have
+\begin{equation}\label{eq:rh}
+ r_h<\sqrt{2\ln2}\;h^{-1/2},\qquad \lim_{h\to\infty}\sqrt h\,r_h=\sqrt{2\ln2}=1.1774\ldots
+\end{equation}
+
+\begin{theorem}\label{thm:main}
+Let $h\ge2$ and $\eps>0$. Then whp $\modu(G_n^h)\le r_h+\eps$.
+\end{theorem}
+
+To our knowledge \cref{thm:main} is the first upper bound of order $h^{-1/2}$. It is also below $0.92383$ for every $h\ge2$, since $r_h$ decreases in $h$ and $r_2<0.78$. The same bound holds for two variants.
+
+The graph $\Gt_n^h$ of~\cite[Section~1.3]{MRSS} differs from $G_n^h$ in two points: the loop at mini-vertex $1$ contributes $1$ to its degree, and mini-vertex $t\ge2$ sends its edge to
+$s<t$ with probability $\deg_{t-1}(s)/(2t-3)$, so it has no loop. In the graph $\Gb_n^h$ the $h$ edges of a vertex $v\ge2$ are chosen independently, each with probabilities proportional to the degrees before $v$ arrives,
+and vertex $1$ has $h$ loops.
+
+\begin{theorem}\label{thm:variants}
+\Cref{thm:main} also holds for $\Gt_n^h$ and for $\Gb_n^h$.
+\end{theorem}
+
+\begin{corollary}\label{cor:theta}
+For every $h\ge1$, whp $0.28\,h^{-1/2}\le\modu(G_n^h)\le 1.18\,h^{-1/2}$. So \eqref{eq:conj} holds.
+\end{corollary}
+\begin{proof}
+For $h\ge2$ the upper bound follows from \cref{thm:main} and \eqref{eq:rh}, and for $h=1$ it holds because $\modu<1$. Let $X=X_h-h/2$. H\"older's inequality gives
+$\E|X|\ge(\E X^2)^{3/2}(\E X^4)^{-1/2}$. Here $\E X^2=h/4$ and $\E X^4=(3h^2-2h)/16\le3h^2/16$, so $\E|X|\ge\sqrt h/(2\sqrt3)>0.288\sqrt h$, and
+\eqref{eq:PPR} gives the lower bound.
+\end{proof}
+
+The next bound has twice the constant, but it holds for every $n$ and has a shorter proof.
+
+\begin{theorem}\label{thm:finite}
+For all $n,h\ge1$ and $d>0$, with probability at least $1-e^{-dn}$,
+\[
+ \modu(G_n^h)\le4\sqrt{\frac{\ln2+d}{2h}}+\frac{8(1+\ln(hn))}{hn}.
+\]
+\end{theorem}
+
+For fixed $h$ and $\eps>0$ this gives whp $\modu(G_n^h)\le(1+\eps)\sqrt{8\ln2}\,h^{-1/2}$, with $\sqrt{8\ln2}=2.3548\ldots$
+
+For the lower bound we use more colours than two. Let $\Mult(h;k)$ be the law of the numbers of balls in $k$ boxes when $h$ balls are thrown independently and uniformly, and for $k\ge2$ let
+\begin{equation}\label{eq:lh}
+ l_{h,k}=\frac1h\,\E\max_{1\le i\le k}Y_i-\frac1k\quad\text{with }(Y_1,\dots,Y_k)\sim\Mult(h;k),\qquad l_h=\sup_{k\ge2}l_{h,k}.
+\end{equation}
+For $k=2$ this is the bound \eqref{eq:PPR}. By the central limit theorem $\sqrt h\,l_{h,k}\to m_k/\sqrt k$ as $h\to\infty$, where $m_k$ is the mean of the maximum of $k$ independent standard
+normal variables. The largest value is $m_5/\sqrt5=0.5200\ldots$, against $m_2/\sqrt2=0.3989\ldots$
+
+\begin{theorem}\label{thm:lower}
+Let $h\ge1$ and $\eps>0$. Then whp $\modu(G)\ge l_h-\eps$ for each of the graphs $G=G_n^h,\ \Gt_n^h,\ \Gb_n^h$, and for the affine and uniform attachment graphs $G_n^{h,\delta}$, $-1<\delta\le\infty$, defined below.
+\end{theorem}
+
+Consequently, for every large enough $h$, whp $0.520\le\sqrt h\,\modu(G_n^h)\le1.178$. \Cref{tab:rh} lists some values of the two bounds.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+$h$ & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 10 & 20 & 50\\
+\midrule
+$r_h$, rounded up & .7800 & .6521 & .5710 & .5140 & .4712 & .4376 & .4102 & .3680 & .2618 & .1662\\
+$l_h\ge$, rounded down & .5000 & .3333 & .2893 & .2623 & .2381 & .2173 & .1999 & .1778 & .1228 & .0762\\
+\bottomrule
+\end{tabular}
+\caption{The bounds of \cref{thm:main,thm:lower}. For $h=2$ and $h=3$ the supremum in \eqref{eq:lh} is $1/h$, approached as $k\to\infty$. For the other columns $k=6,7,8,9,9,7,6,6$.
+The entries $\frac12$ and $\frac13$ in the last row are the lower bound of~\cite[Theorem~10]{PPR}. The upper bound known before for all these $h$ was $0.92383$~\cite{MRSS}.}\label{tab:rh}
+\end{table}
+
+\subsection{Results for affine and uniform attachment}\label{sec:affineintro}
+Let $-1<\delta<\infty$. The graph $G_n^{h,\delta}$ is defined like $G_n^h$, except that mini-vertex $t$ chooses $s<t$ with probability proportional to $\deg_{t-1}(s)+\delta$ and itself with
+probability proportional to $1+\delta$. After the merging, an old vertex $v$ is chosen with probability proportional to $\deg(v)+h\delta$. This is the model of~\cite[Section~8.2]{Hof} with $m=h$ edges per vertex and additive constant $h\delta$, and the power-law exponent of its degrees is $3+\delta$ for every
+$h$. For $\delta=0$ it is $G_n^h$. We write $G_n^{h,\infty}$ for uniform attachment, where mini-vertex $t$ chooses its target uniformly from $\{1,\dots,t\}$. Put
+\begin{equation}\label{eq:beta}
+ \beta=\frac1{2+\delta}\in[0,1),\qquad \gamma=\frac12-\beta=\frac{\delta}{2(2+\delta)},
+\end{equation}
+with $\beta=0$ and $\gamma=\frac12$ for $\delta=\infty$. The sign of $\gamma$ is the sign of $\delta$.
+
+\begin{theorem}\label{thm:negative}
+Let $-1<\delta<0$, $h\ge1$ and $\eps>0$. Then whp $l_h-\eps\le\modu(G_n^{h,\delta})\le(1+\eps)\sqrt{8\ln2}\,h^{-1/2}$. There is an absolute constant $C$ such that, if
+$h\ge C(1+\delta)^{-2}$, then whp $\modu(G_n^{h,\delta})\le r_h+\eps$.
+\end{theorem}
+
+For $\delta>0$ the limit is described by a functional on $[0,1]$, where a point stands for the relative arrival time of a vertex. For a measurable set $S\subseteq[0,1]$ with indicator function $a$ and for $0<t\le1$ let
+\begin{equation}\label{eq:cont}
+ A(t)=\int_0^t\!a(s)\,ds,\ \ p(t)=(1-\beta)t^{\beta-1}\!\int_0^t\!a(s)s^{-\beta}\,ds,\ \ B(t)=\int_0^t\!p(s)\,ds,\ \ z(t)=\frac{A(t)-B(t)}t,
+\end{equation}
+\begin{equation}\label{eq:Q}
+ \cQ_\delta(S)=\gamma\Bigl[\frac{z(1)^2}2+(1-\beta)\int_0^1z(t)^2\,dt\Bigr],\qquad \mu_\delta=\sup\sum_{i}\cQ_\delta(S_i),
+\end{equation}
+where the supremum is over all partitions of $[0,1]$ into finitely many measurable sets $S_i$.
+
+\begin{theorem}\label{thm:positive}
+Let $0<\delta\le\infty$, $h\ge1$ and $\eps>0$. Then whp
+\[
+ \bigl|\modu(G_n^{h,\delta})-\mu_\delta\bigr|\le 14\,h^{-1/2}+\eps .
+\]
+Moreover $\mu_\delta\le2\gamma(1+\gamma)$, and for every $c\in(0,1)$
+\begin{equation}\label{eq:split}
+ \mu_\delta\ge2\bigl(c-\nu(c)^2\bigr)>0,\qquad \nu(c)=\frac{c^{1-\beta}-(1-2\beta)c}{2\beta}\ (\delta<\infty),\quad \nu(c)=c+\frac c2\ln\frac1c\ (\delta=\infty).
+\end{equation}
+\end{theorem}
+
+The right side of \eqref{eq:split} is the limit of the score of the partition of the vertices into the oldest $cn$ and the others. The best values of $c$ give \cref{tab:age}. We do not know whether $\modu(G_n^{h,\delta})$ converges in
+probability as $n\to\infty$ for fixed $h$. By \cref{thm:positive} its lower and upper limits in probability both tend to $\mu_\delta$ as $h\to\infty$. For $-1<\delta\le0$ both tend to $0$. The difference comes from the sign of a drift term in $D(S)$, which is the sign of $\delta$ for every set $S$; see \eqref{eq:keyid}.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+$\delta$ & $1/2$ & 1 & 2 & 4 & 8 & $\infty$\\
+\midrule
+$c$ & .191 & .201 & .213 & .223 & .231 & .241\\
+$2(c-\nu(c)^2)$, rounded down & .0372 & .0588 & .0830 & .1047 & .1204 & .1417\\
+\bottomrule
+\end{tabular}
+\caption{Lower bounds for $\mu_\delta$ from a split into two age classes.}\label{tab:age}
+\end{table}
+
+If the additive constant of a merged vertex does not grow with $h$, the order $h^{-1/2}$ remains.
+
+\begin{corollary}\label{cor:fixed}
+Let $\delta_0>0$ be fixed and let every vertex have weight $\deg(v)+\delta_0$, that is, consider $G_n^{h,\delta_0/h}$. Then for every $h\ge1$ and $\eps>0$, whp
+\[
+ l_h-\eps\le\modu(G_n^{h,\delta_0/h})\le(1+\eps)\frac{\sqrt{8\ln2}}{\sqrt h}+\frac{\delta_0}{2h}\Bigl(1+\frac{\delta_0}{4h}\Bigr).
+\]
+\end{corollary}
+
+\subsection{Organisation}
+\Cref{sec:two} contains the step to two parts and the condition on the models that the proofs use. \Cref{sec:identity} proves the identity behind \eqref{eq:idea}, with the drift term for $\delta\ne0$, and
+deduces \cref{thm:finite,cor:fixed} and the first upper bound in \cref{thm:negative}. \Cref{sec:main} proves \cref{thm:main,thm:variants} and the second upper bound in \cref{thm:negative} by replacing the Azuma--Hoeffding inequality by an exponential supermartingale that is
+sharp at the worst volume $\vol(S)=N$. \Cref{sec:positive} proves \cref{thm:positive}, and \cref{sec:lower} proves \cref{thm:lower}.
+
+\section{Two groups and linear attachment}\label{sec:two}
+
+Let $E$ be a real symmetric matrix indexed by $V$, and for $S\subseteq V$ let $E(S)=\sum_{u,v\in S}E_{uv}$. The next lemma, for the matrix with $E(S)=D(S)$, is the case $k=2$ of a lemma of Dinh and
+Thai~\cite[Lemma~1]{DT}; see~\cite[Lemma~26 and Corollary~27]{RS}.
+
+\begin{lemma}\label{lem:two}
+Suppose that all row sums of $E$ are $0$. Then $E(S)=E(V\setminus S)$ for all $S$, and for every partition $\cP$ of $V$
+\[
+ \sum_{S\in\cP}E(S)\le4\max_{S\subseteq V}E(S),\qquad \Bigl|\sum_{S\in\cP}E(S)\Bigr|\le4\max_{S\subseteq V}|E(S)| .
+\]
+\end{lemma}
+\begin{proof}
+Since the rows sum to $0$, $E(S)=-\sum_{u\in S,v\notin S}E_{uv}=E(V\setminus S)$. Put every part of $\cP$ into one of two groups by independent fair coins and let $T$ be the union of the parts in the first group. A pair $u,v$ in one part
+is in one group, and a pair in different parts is in one group with probability $\frac12$. As all entries of $E$ sum to $0$, $\E[E(T)+E(V\setminus T)]=\sigma+\frac12(0-\sigma)=\sigma/2$ with $\sigma=\sum_{S\in\cP}E(S)$. So
+$\E E(T)=\sigma/4$. The two bounds follow.
+\end{proof}
+
+The proofs use only one property of the graphs. Let $h\ge1$ and $N=hn$. We consider random graphs on $V=\{1,\dots,n\}$ with $N$ edges, added one at a time, where the $t$-th edge has the source $\lceil t/h\rceil$ and a random \emph{target} in
+$\{1,\dots,\lceil t/h\rceil\}$. Let $\cF_t$ be the $\sigma$-field generated by the first $t$ choices. For $S\subseteq V$ let $a_t$ and $b_t$ be the indicators of the events that the source and the target of the $t$-th edge belong to $S$, and
+\[
+ A_t=\sum_{s\le t}a_s,\qquad B_t=\sum_{s\le t}b_s,\qquad V_t=A_t+B_t .
+\]
+So $V_t$ is the volume of $S$ after $t$ steps. The $a_t$ are not random. We omit $S$ from the notation.
+
+\begin{definition}\label{def:linear}
+Let $0\le\beta<1$ and $K\ge1$. The random graph is a \emph{linear attachment graph with parameters $\beta,K$} if for every $S\subseteq V$ and $1\le t\le N$
+\begin{equation}\label{eq:H}
+ \Bigl|\Prob(b_t=1\mid\cF_{t-1})-p_t\Bigr|\le\frac Kt,\qquad p_t=\frac{(1-\beta)A_{t-1}+\beta B_{t-1}}t .
+\end{equation}
+\end{definition}
+
+\begin{lemma}\label{lem:models}
+The graph $G_n^{h,\delta}$, $-1<\delta\le\infty$, is a linear attachment graph with $\beta=1/(2+\delta)$ and $K=1$. The graphs $\Gt_n^h$ and $\Gb_n^h$ are linear attachment graphs with $\beta=\frac12$ and with $K=2$ and $K=h$, respectively.
+\end{lemma}
+\begin{proof}
+Let $\delta<\infty$, $m=(2+\delta)t$ and $W=(1+\delta)A_{t-1}+B_{t-1}$. The mini-vertices $s<t$ that belong to $S$ have total weight $V_{t-1}+\delta A_{t-1}=W$, and all weights at step $t$ have the sum $(2+\delta)(t-1)+1+\delta=m-1$. So the conditional
+probability in \eqref{eq:H} is $(W+(1+\delta)a_t)/(m-1)$, also for $t=1$, while $p_t=W/m$. Since $W\le(2+\delta)(t-1)=m-(2+\delta)$,
+\[
+ 0\le\frac{W+(1+\delta)a_t}{m-1}-\frac Wm=\frac{W+m(1+\delta)a_t}{m(m-1)}\le\frac{(2+\delta)(m-1)}{m(m-1)}=\frac1t .
+\]
+For $\delta=\infty$ the two quantities are $(A_{t-1}+a_t)/t$ and $A_{t-1}/t$.
+
+In $\Gt_n^h$ the conditional probability for $t\ge2$ is $V'/(2t-3)$, where $V'$ equals $V_{t-1}$ or $V_{t-1}-1$ because the first loop contributes $1$ to the degree, and $0\le V'\le2t-3$. Hence $0\le V'/(2t-3)-V'/(2t)\le3/(2t)$, and $V'/(2t)$ differs from $p_t=V_{t-1}/(2t)$ by at most
+$1/(2t)$. For $t=1$ the difference in \eqref{eq:H} is at most $1$.
+
+In $\Gb_n^h$ let $t$ be a step of vertex $v\ge2$ and $m=h(v-1)<t\le m+h$. The conditional probability is $V_m/(2m)$. We have $0\le V_m/(2m)-V_m/(2t)\le(t-m)/t\le h/t$ and $0\le(V_{t-1}-V_m)/(2t)\le h/t$, so the difference to $p_t$ is at most $h/t$. For $v=1$ we have
+$t\le h$.
+\end{proof}
+
+For the graphs $G_n^{h,\delta}$ and $\Gb_n^h$ the volume $\vol(S)$ is $V_N$, so by \eqref{eq:D} the score of a partition is $\frac1N\sum_{S}D(S)$ with
+\begin{equation}\label{eq:DV}
+ D(S)=e(S)-\frac{V_N^2}{4N}.
+\end{equation}
+For $\Gt_n^h$ we also define $D(S)$ by \eqref{eq:DV}. There $\vol(S)=V_N-\one\{1\in S\}$ and $\vol(V)=2N-1$. If $1\notin S$, the summand $(\vol(S)/\vol(V))^2$ in the score is $(V_N/(2N-1))^2$; the sum over all such $S$ exceeds the sum of
+$(V_N/2N)^2$ by at most $1-(1-\frac1{2N})^2\le\frac1N$. If $1\in S$, then $0\le\frac{V_N}{2N}-\frac{V_N-1}{2N-1}\le\frac1{2N}$, and the squares differ by at most $\frac1N$. So
+\begin{equation}\label{eq:tilde}
+ \text{the score of every partition of }\Gt_n^h\text{ differs from }\tfrac1N\textstyle\sum_SD(S)\text{ by at most }2/N .
+\end{equation}
+The form $D$ belongs to a symmetric matrix with row sums $0$. Indeed $e(S)=\frac12\sum_{u,v\in S}J_{uv}$, where $J_{uv}$ is the number of edges between $u\ne v$ and $J_{uu}$ is twice the number of loops at $u$, and
+$V_N=\sum_{u\in S}\sum_{v}J_{uv}$, with $\sum_{u,v}J_{uv}=2N$.
+
+\section{The identity}\label{sec:identity}
+
+For $1\le t\le N$ let $z_t=(A_t-B_t)/t$ and
+\[
+ q_t=\frac{\beta A_{t-1}+(1-\beta)B_{t-1}}t,\qquad \xi_t=b_t-\Prob(b_t=1\mid\cF_{t-1}).
+\]
+
+\begin{lemma}\label{lem:identity}
+Let $S$ be a set of vertices of a linear attachment graph with parameters $\beta,K$, and let $\gamma=\frac12-\beta$. Then
+\begin{equation}\label{eq:keyid}
+ D(S)=M(S)+\gamma Z(S)+R(S),
+\end{equation}
+\[
+ M(S)=\sum_{t=1}^N(a_t-q_t)\xi_t,\qquad Z(S)=\frac{Nz_N^2}2+(1-\beta)\sum_{t=1}^{N-1}z_t^2,\qquad |R(S)|\le(2+K)(1+\ln N).
+\]
+If $\beta=\frac12$, then $|R(S)|\le(1+K)(1+\ln N)$. The sum $M(S)$ is a martingale in its upper limit, and given $\cF_{t-1}$ its $t$-th difference lies in an interval of length at most $1$.
+\end{lemma}
+\begin{proof}
+Let $x_t=V_{t-1}/(2t)$ and $f_t=V_t^2/(4t)$ for $t\ge1$, $f_0=0$. For $t\ge2$
+\[
+ f_t-f_{t-1}=\frac{V_{t-1}(a_t+b_t)}{2t}+\frac{(a_t+b_t)^2}{4t}-\frac{V_{t-1}^2}{4t(t-1)}=x_t(a_t+b_t)-x_t^2+\rho_t,\qquad \rho_t=\frac{(a_t+b_t)^2}{4t}-\frac{x_t^2}{t-1}.
+\]
+Both terms of $\rho_t$ lie in $[0,1/t]$, because $x_t\le(t-1)/t$. For $t=1$ the same formula holds with $x_1=0$ and $\rho_1=(a_1+b_1)^2/4\le1$. So $|\rho_t|\le1/t$ for all $t$. Since $e(S)=\sum_ta_tb_t$ and $f_N=V_N^2/(4N)$,
+\begin{equation}\label{eq:path}
+ D(S)=\sum_{t=1}^N\bigl[a_tb_t-(f_t-f_{t-1})\bigr]=\sum_{t=1}^N(a_t-x_t)(b_t-x_t)-\sum_{t=1}^N\rho_t .
+\end{equation}
+Let $u_t=A_t-B_t$, $u_0=0$, and $\hat z_t=u_{t-1}/t$. Then $p_t=x_t+\gamma\hat z_t$ and $q_t=x_t-\gamma\hat z_t$, and expanding the products gives
+\[
+ (a_t-x_t)(b_t-x_t)=(a_t-q_t)(b_t-p_t)+\gamma\hat z_t(a_t-b_t)+\gamma^2\hat z_t^2 .
+\]
+As $a_t-b_t=u_t-u_{t-1}$, we have $\hat z_t(a_t-b_t)=\frac{u_t^2-u_{t-1}^2}{2t}-\frac{(u_t-u_{t-1})^2}{2t}$. Summation by parts gives
+\[
+ \sum_{t=1}^N\frac{u_t^2-u_{t-1}^2}{2t}=\frac{u_N^2}{2N}+\frac12\sum_{t=1}^{N-1}\frac{u_t^2}{t(t+1)}=\frac{Nz_N^2}2+\frac12\sum_{t=1}^{N-1}z_t^2-\frac12\sum_{t=1}^{N-1}\frac{z_t^2}{t+1},
+\]
+and $\sum_{t=1}^N\hat z_t^2=\sum_{t=1}^{N-1}z_t^2\frac{t^2}{(t+1)^2}$, where $0\le1-\frac{t^2}{(t+1)^2}\le\frac2{t+1}$. We have $|u_t|\le t$, $|z_t|\le1$, $|\gamma|\le\frac12$ and $\frac12+\gamma=1-\beta$. Therefore
+\[
+ \sum_{t=1}^N\bigl[\gamma\hat z_t(a_t-b_t)+\gamma^2\hat z_t^2\bigr]=\gamma Z(S)+R_1,\qquad |R_1|\le|\gamma|\Bigl(\frac12+\frac12+2|\gamma|\Bigr)(1+\ln N)\le1+\ln N .
+\]
+Finally $0\le q_t\le1$, so replacing $b_t-p_t$ by $\xi_t$ costs at most $K/t$ by \eqref{eq:H}. This proves \eqref{eq:keyid} and the bounds for $R(S)$; for $\beta=\frac12$ the term $R_1$ is $0$. Given $\cF_{t-1}$, the numbers $a_t$ and $q_t$ are fixed and $b_t$
+takes values in $\{0,1\}$, so $(a_t-q_t)\xi_t$ has mean $0$ and lies in an interval of length $|a_t-q_t|\le1$.
+\end{proof}
+
+By the Azuma--Hoeffding inequality~\cite{Azuma,Hoeffding}, for every $S$ and $u>0$
+\begin{equation}\label{eq:azuma}
+ \Prob(M(S)\ge u)\le e^{-2u^2/N},\qquad \Prob(|M(S)|\ge u)\le2e^{-2u^2/N}.
+\end{equation}
+
+\begin{proof}[Proof of \cref{thm:finite}]
+Here $\beta=\frac12$, $\gamma=0$ and $K=1$, so $D(S)\le M(S)+2(1+\ln N)$. Let $u=n\sqrt{h(\ln2+d)/2}$, so that $2u^2/N=n(\ln2+d)$. Let $\mathcal S$ contain one set from each pair $\{S,V\setminus S\}$. It has $2^{n-1}$ elements, so by \eqref{eq:azuma} the probability that $M(S)\ge u$ for some $S\in\mathcal S$ is at
+most $e^{-dn}$. Otherwise \cref{lem:two} gives
+\[
+ \modu(G_n^h)\le\frac4N\max_{S\in\mathcal S}D(S)\le\frac{4u}N+\frac{8(1+\ln N)}N,\qquad \frac{4u}N=4\sqrt{\frac{\ln2+d}{2h}}. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of the first upper bound in \cref{thm:negative}]
+For $\delta<0$ we have $\gamma<0$, and $Z(S)\ge0$ for every $S$. So $D(S)\le M(S)+3(1+\ln N)$, and the proof of \cref{thm:finite} applies with $12$ in place of $8$. Take $d$ small.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound in \cref{cor:fixed}]
+Let $\delta=\delta_0/h$. For fixed $t$ the number $z_t$ is a linear function of the indicator vector of $S$ and vanishes for $S=V$. So $Z(S)$, and also $D(S)-\gamma Z(S)=M(S)+R(S)$, is a quadratic form in the indicator vector that belongs to a symmetric matrix with row sums $0$. By
+\cref{lem:two} the score of a partition $\cP$ is at most
+\[
+ \frac4N\max_S\bigl(M(S)+R(S)\bigr)+\frac\gamma N\sum_{S\in\cP}Z(S).
+\]
+The first term is treated as before. For fixed $t$ the numbers $A_t(S)/t$, $S\in\cP$, are nonnegative with sum $1$, and so are the numbers $B_t(S)/t$. Hence $\sum_{S\in\cP}z_t(S)^2\le\sum_{S\in\cP}|z_t(S)|\le2$, and the last term is at most $\gamma(1+2(1-\beta))=2\gamma(1+\gamma)$. By \eqref{eq:beta}
+$\gamma\le\delta/4=\delta_0/(4h)$.
+\end{proof}
+
+\section{The sharper bound}\label{sec:main}
+
+In this section $\beta=\frac12$, except in the last proof. Fix $\lambda>0$. We construct a function $g$ on $[0,1]$ such that $\lambda e(S)$, corrected by a function of the volume of $S$, is the exponent of a supermartingale up to a factor $N^{O(1)}$.
+
+\begin{lemma}\label{lem:g}
+For $y\in[0,1]$ there is a unique real number $c=c(y)$ such that
+\begin{equation}\label{eq:c}
+ y(\theta_1-1)=(1-y)(\theta_0-1),\qquad \theta_1=e^{\lambda(1-y)-c},\quad \theta_0=e^{\lambda y+c}.
+\end{equation}
+The function $c$ is infinitely differentiable on $[0,1]$. Let $Q=1-y+y\theta_1=y+(1-y)\theta_0$ and
+\begin{equation}\label{eq:g}
+ g(y)=\ln Q-\lambda y(1-y)-c(1-2y).
+\end{equation}
+Then $g'=2c$ on $[0,1]$, and $\max_{[0,1]}g=g(\tfrac12)=\ln\cosh(\lambda/4)$.
+\end{lemma}
+\begin{proof}
+Let $\Psi(y,c)=y(e^{\lambda(1-y)-c}-1)-(1-y)(e^{\lambda y+c}-1)$. This function is smooth on $\mathbb R^2$. For $y\in[0,1]$ we have $\partial_c\Psi=-(y\theta_1+(1-y)\theta_0)<0$, so there is at most one zero $c$. At $c=\lambda(1-y)$ we have $\theta_1=1$ and $\Psi=-(1-y)(e^\lambda-1)\le0$, and at
+$c=-\lambda y$ we have $\theta_0=1$ and $\Psi=y(e^\lambda-1)\ge0$. So $c(y)$ exists, is unique and lies in $[-\lambda y,\lambda(1-y)]$, and it is smooth by the implicit function theorem. In particular $\theta_1\ge1$, $\theta_0\ge1$ and $Q\ge1$.
+
+Consider the two functions of independent variables $y\in(0,1)$ and $c$
+\begin{align*}
+ f_1(y,c)&=\ln\bigl(1-y+ye^{\lambda(1-y)-c}\bigr)-\lambda y(1-y)-c(1-2y),\\
+ f_2(y,c)&=\ln\bigl(y+(1-y)e^{\lambda y+c}\bigr)-\lambda y(1-y)-c(1-2y).
+\end{align*}
+Along $c=c(y)$ both equal $g(y)$. Write $w=1/Q\in(0,1]$. At $c=c(y)$ we have $y\theta_1=Q-(1-y)$ and $(1-y)\theta_0=Q-y$, and differentiation gives
+\begin{align*}
+ \partial_cf_1&=-(1-y)(2-w), & \partial_yf_1-2c&=\frac{1-w}y-\lambda(1-y)(2-w),\\[4pt]
+ \partial_cf_2&=y(2-w), & \partial_yf_2-2c&=-\frac{1-w}{1-y}+\lambda y(2-w).
+\end{align*}
+Hence
+\begin{equation}\label{eq:cancel}
+ (\partial_yf_1-2c)\,\partial_cf_2=(1-w)(2-w)-\lambda y(1-y)(2-w)^2=(\partial_yf_2-2c)\,\partial_cf_1 .
+\end{equation}
+From $g'=\partial_yf_i+c'\partial_cf_i$ for $i=1,2$ we get $g'-2c=(\partial_yf_i-2c)+c'\partial_cf_i$. Multiply the equation for $i=1$ by $\partial_cf_2$, the equation for $i=2$ by $\partial_cf_1$, and subtract. By \eqref{eq:cancel} we obtain $(g'-2c)(\partial_cf_2-\partial_cf_1)=0$. Since
+$\partial_cf_2-\partial_cf_1=2-w\ge1$, we have $g'=2c$ on $(0,1)$, and on $[0,1]$ by continuity.
+
+Exchanging $y$ with $1-y$ and $c$ with $-c$ exchanges $\theta_1$ and $\theta_0$, so $c(1-y)=-c(y)$ and $g(1-y)=g(y)$. Let $0<y<\frac12$. Then
+\[
+ \Psi(y,0)=y(1-y)\Bigl[\frac{e^{\lambda(1-y)}-1}{1-y}-\frac{e^{\lambda y}-1}y\Bigr]>0,
+\]
+because $(e^{\lambda s}-1)/s$ increases in $s>0$. As $\Psi$ decreases in $c$, this gives $c(y)>0$. So $g$ increases on $[0,\frac12]$ and decreases on $[\frac12,1]$. At $y=\frac12$ we have $c=0$ and
+$g(\frac12)=\ln\frac{1+e^{\lambda/2}}2-\frac\lambda4=\ln\cosh\frac\lambda4$.
+\end{proof}
+
+\begin{lemma}\label{lem:super}
+Let $\beta=\frac12$ and $\lambda>0$. There is a constant $C$, depending on $\lambda$ and $K$ only, such that for every $S$ and every $N$
+\[
+ \E e^{\lambda D(S)}\le CN^C\bigl(\cosh(\lambda/4)\bigr)^N .
+\]
+\end{lemma}
+\begin{proof}
+Let $H(y)=\lambda y^2+g(y)$, $y_t=V_t/(2t)$ and $e_t=\sum_{s\le t}a_sb_s$, and let
+\[
+ F_t=\exp\bigl(\lambda e_t-tH(y_t)\bigr).
+\]
+Constants in $O(\cdot)$ depend on $\lambda$ and $K$ only. Let $t\ge2$ and write $y=y_{t-1}$, $a=a_t$, $b=b_t$. Then $y_t-y=(a+b-2y)/(2t)$, and $H''$ is bounded by \cref{lem:g}, so
+\[
+ tH(y_t)-(t-1)H(y_{t-1})=H(y)+\tfrac12H'(y)(a+b-2y)+O(1/t).
+\]
+By \cref{lem:g} $\frac12H'(y)=\lambda y+c$ with $c=c(y)$. Therefore
+\[
+ \lambda ab-H(y)-\tfrac12H'(y)(a+b-2y)=\Lambda_a(b),\qquad \Lambda_a(b)=\lambda(a-y)(b-y)-c(a+b-2y)-g(y).
+\]
+Suppose first that $b$ has mean $y$. With $\theta_1$, $\theta_0$, $Q$ from \cref{lem:g},
+\begin{align*}
+ y\,e^{\Lambda_1(1)}+(1-y)e^{\Lambda_1(0)}&=e^{-g(y)-\lambda y(1-y)-c(1-2y)}\,(y\theta_1+1-y)=1,\\
+ y\,e^{\Lambda_0(1)}+(1-y)e^{\Lambda_0(0)}&=e^{-g(y)-\lambda y(1-y)-c(1-2y)}\,\bigl(y+(1-y)\theta_0\bigr)=1.
+\end{align*}
+For the first line note that $\Lambda_1(0)+g=-\lambda y(1-y)-c(1-2y)$ and $\Lambda_1(1)-\Lambda_1(0)=\lambda(1-y)-c$; for the second, $\Lambda_0(1)+g=-\lambda y(1-y)-c(1-2y)$ and $\Lambda_0(0)-\Lambda_0(1)=\lambda y+c$. By \eqref{eq:H} the conditional mean of $b_t$
+differs from $p_t=V_{t-1}/(2t)=y(t-1)/t$ by at most $K/t$, so it is $y+O(1/t)$. The numbers $\Lambda_a(b)$ are bounded. Hence $\E(F_t\mid\cF_{t-1})\le(1+C_1/t)F_{t-1}$ with a constant $C_1$, and $F_1$ is bounded. It follows that $\E F_N\le CN^C$.
+Finally $V_N^2/(4N)=Ny_N^2$, so
+\[
+ e^{\lambda D(S)}=\exp\bigl(\lambda e_N-\lambda Ny_N^2\bigr)=F_N\,e^{Ng(y_N)}\le F_N\bigl(\cosh(\lambda/4)\bigr)^N. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:main,thm:variants}]
+Let $r_h<r<1$ and $\lambda=4\artanh r$. Then $\ln\cosh(\lambda/4)=-\frac12\ln(1-r^2)$ and
+\[
+ \frac{\lambda r}4-\ln\cosh\frac\lambda4=r\artanh r+\frac12\ln(1-r^2)=I(r).
+\]
+By Markov's inequality and \cref{lem:super}, for every $S$
+\[
+ \Prob\Bigl(D(S)\ge\frac{rN}4\Bigr)\le CN^C\exp\Bigl(N\ln\cosh\frac\lambda4-\frac{\lambda rN}4\Bigr)=CN^Ce^{-NI(r)} .
+\]
+Since $I(r)>(\ln2)/h$, the number $NI(r)-n\ln2$ is a positive multiple of $n$, and the sum of these bounds over the $2^n$ sets $S$ tends to $0$. So whp $D(S)<rN/4$ for all $S$, and by \cref{lem:two} every score is less than $r$, up to $2/N$ for $\Gt_n^h$ by \eqref{eq:tilde}. As $r>r_h$ is
+arbitrary, the theorems follow from \cref{lem:models}.
+\end{proof}
+
+For $\delta<0$ the conditional mean of $b_t$ is no longer a function of the volume share alone, and we add a term that is quadratic in $A_t-B_t$ to the exponent.
+
+\begin{proof}[Proof of the second upper bound in \cref{thm:negative}]
+Let $-1<\delta<0$, so $\frac12<\beta<1$ and $\gamma=-|\gamma|$ with $\frac12-|\gamma|=1-\beta$. Let $0<\lambda\le1$, let $c$, $\theta_0$, $\theta_1$, $Q$ and $g$ be as in \cref{lem:g}, and put
+\[
+ \varphi(y)=\frac{|\gamma|(\theta_1-1)}{1-y}=\frac{|\gamma|(\theta_0-1)}y ,
+\]
+where the two forms agree by \eqref{eq:c}. The first is smooth for $y<1$ and the second for $y>0$. We have $\varphi\ge0$.
+
+In this paragraph $\lambda$ varies in $[0,1]$. For $\lambda=0$ the solution of \eqref{eq:c} is $c=0$, and the implicit function theorem shows that $c$ is a smooth function of $(y,\lambda)\in[0,1]^2$. The part of \eqref{eq:c} that is linear in $\lambda$ and $c$ is $y(\lambda(1-y)-c)=(1-y)(\lambda y+c)$, that is, $c=0$. So
+$\partial_\lambda c=0$ at $\lambda=0$ for all $y$. Therefore $\varphi/|\gamma|$ is a smooth function of $(y,\lambda)$ that does not depend on $\delta$, and at $\lambda=0$ it is $0$ and its derivative in $\lambda$ is $1$ for all $y$. Hence
+\begin{equation}\label{eq:phi}
+ \varphi=|\gamma|\bigl(\lambda+O(\lambda^2)\bigr),\qquad \varphi'=|\gamma|\,O(\lambda^2),\qquad Q=1+O(\lambda),
+\end{equation}
+where $\varphi'=\partial_y\varphi$. Here and in the next two paragraphs the constants in $O(\cdot)$ are absolute.
+
+Let $y_t=V_t/(2t)$, $z_t=(A_t-B_t)/t$, $e_t=\sum_{s\le t}a_sb_s$ and
+\[
+ F_t=\exp\bigl(\lambda e_t-t\bigl[\lambda y_t^2+g(y_t)-\tfrac12\varphi(y_t)z_t^2\bigr]\bigr).
+\]
+Write $y=y_{t-1}$, $z=z_{t-1}$, $a=a_t$, $b=b_t$. Then $y_t-y=(a+b-2y)/(2t)$ and $z_t-z=(a-b-z)/t$. As in the proof of \cref{lem:super}, Taylor's formula gives, up to $O_\lambda(1/t)$,
+\[
+ \ln\frac{F_t}{F_{t-1}}=\Lambda_a(b)-\tfrac12\varphi z^2+\varphi z(a-b)+\tfrac14\varphi'z^2(a+b-2y),
+\]
+with $\varphi=\varphi(y)$ and $\varphi'=\varphi'(y)$. By \eqref{eq:H} the conditional mean of $b$ is $p+O(1/t)$ with $p=y-|\gamma|z$. By the proof of \cref{lem:super}, $e^{\Lambda_1(0)}=e^{\Lambda_0(1)}=1/Q$, $e^{\Lambda_1(1)}=\theta_1/Q$ and $e^{\Lambda_0(0)}=\theta_0/Q$.
+
+Let $a=1$ and let $b$ have mean $p$. By \eqref{eq:phi} and $|z|\le1$, the expectation of $F_t/F_{t-1}$ without the term $O_\lambda(1/t)$ is
+\[
+ \frac{p\theta_1+1-p}Q\Bigl(1-\frac{\varphi z^2}2\Bigr)+\frac{(1-p)\varphi z}Q+O(|\gamma|\lambda^2z^2).
+\]
+Here $p\theta_1+1-p=Q-|\gamma|z(\theta_1-1)$ and $(1-p)\varphi z=(1-y)\varphi z+|\gamma|\varphi z^2$. The terms linear in $z$ cancel, since $(1-y)\varphi=|\gamma|(\theta_1-1)$. As $Q\ge1$, the expectation is at most
+\begin{equation}\label{eq:onestep}
+ 1-\varphi z^2\Bigl(\frac12-|\gamma|\Bigr)+C_2|\gamma|\lambda^2z^2\le1-|\gamma|\lambda z^2\bigl[(1-\beta)-C_3\lambda\bigr]
+\end{equation}
+with absolute constants $C_2,C_3$. For $a=0$ the expectation is
+\[
+ \frac{(1-p)\theta_0+p}Q\Bigl(1-\frac{\varphi z^2}2\Bigr)-\frac{p\varphi z}Q+O(|\gamma|\lambda^2z^2),
+\]
+where $(1-p)\theta_0+p=Q+|\gamma|z(\theta_0-1)$ and $p\varphi z=y\varphi z-|\gamma|\varphi z^2$. The terms linear in $z$ cancel, since $y\varphi=|\gamma|(\theta_0-1)$, and we get the bound \eqref{eq:onestep} again.
+
+Let $\lambda\le(1-\beta)/C_3$. Then $\E(F_t\mid\cF_{t-1})\le(1+C_1/t)F_{t-1}$, where $C_1$ depends on $\lambda$ and $\delta$ only. Since $\varphi\ge0$, it follows as before that $\E e^{\lambda D(S)}\le C_1'N^{C_1'}(\cosh(\lambda/4))^N$ for every $S$. The proof of \cref{thm:main} now applies
+to every $r>r_h$ with $\lambda=4\artanh r\le\min\{1,(1-\beta)/C_3\}$. By \eqref{eq:rh} there are such $r$ arbitrarily close to $r_h$ if $h\ge C(1-\beta)^{-2}$ with an absolute constant $C$. Since $1-\beta=(1+\delta)/(2+\delta)\ge(1+\delta)/2$, the claim follows.
+\end{proof}
+
+\section{Affine attachment with \texorpdfstring{$\delta>0$}{delta > 0}}\label{sec:positive}
+
+Let $0<\delta\le\infty$, so $0\le\beta<\frac12$ and $0<\gamma\le\frac12$. We first study the functional $\cQ_\delta$ from \eqref{eq:Q}, with the notation \eqref{eq:cont}.
+
+\begin{lemma}\label{lem:cont}
+Let $S\subseteq[0,1]$ be measurable with indicator function $a$.
+\begin{itemize}
+\item[(a)] We have $0\le p\le1$ and $tp(t)=(1-\beta)A(t)+\beta B(t)$ for $0<t\le1$. If $S=[0,1]$, then $z=0$.
+\item[(b)] $\cQ_\delta(S)=\int_0^1a(t)p(t)\,dt-\frac14\bigl(A(1)+B(1)\bigr)^2$.
+\item[(c)] If $S_j\subseteq[0,1]$ and the indicator functions of $S_j$ converge almost everywhere to $a$, then $\cQ_\delta(S_j)\to\cQ_\delta(S)$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+(a) As $0\le a\le1$ and $(1-\beta)\int_0^ts^{-\beta}ds=t^{1-\beta}$, we get $0\le p\le1$, with $p=1$ if $a=1$. Almost everywhere $(tp)'=\beta p+(1-\beta)a$, and $tp(t)\to0$ as $t\to0$. Integration gives the second claim.
+
+(b) Let $x=(A+B)/(2t)$ and $u=A-B=tz$. By (a), $p=x+\gamma z$. Almost everywhere
+\[
+ \Bigl(\frac{(A+B)^2}{4t}\Bigr)'=x(a+p)-x^2,\qquad ap-x(a+p)+x^2=(a-x)(p-x)=\gamma z(a-x)=\gamma z(a-p)+\gamma^2z^2 .
+\]
+Since $u'=a-p$, we have $\int_0^1zu'\,dt=\int_0^1\frac{(u^2)'}{2t}dt=\frac{u(1)^2}2+\frac12\int_0^1z^2dt$. The boundary terms at $0$ vanish because $A,B\le t$. So the right side of (b) equals $\gamma\bigl[\frac12z(1)^2+(\frac12+\gamma)\int_0^1z^2dt\bigr]$, and $\frac12+\gamma=1-\beta$.
+
+(c) By dominated convergence $A$, $p$ and $B$ converge pointwise on $(0,1]$, and so does $z$. Since $|z|\le1$, $\cQ_\delta$ converges.
+\end{proof}
+
+For $S\subseteq V=\{1,\dots,n\}$ let $S^*\subseteq[0,1]$ be the union of the intervals $(\frac{v-1}n,\frac vn]$, $v\in S$. We write $A,B,p,z$ for the functions \eqref{eq:cont} of $S^*$ and $A_t,B_t,z_t$ for the quantities of \cref{sec:two,sec:identity}. So $A_t=NA(t/N)$.
+
+\begin{lemma}\label{lem:uniform}
+Consider the graph $G_n^{h,\delta}$. For fixed $h$ and $\delta$ there are numbers $\eta_n\to0$ such that whp, for all $S\subseteq V$ at the same time,
+\[
+ \bigl|D(S)-N\cQ_\delta(S^*)\bigr|\le\Bigl(\frac{7}{2\sqrt h}+\eta_n\Bigr)N .
+\]
+\end{lemma}
+\begin{proof}
+Let $R_t=B_t-NB(t/N)$ for $0\le t\le N$. We compare $NB(t/N)-NB((t-1)/N)=\int_{t-1}^tp(\tau/N)\,d\tau$ with the same expression as in \eqref{eq:H}. For $\tau\in(t-1,t]$ let $L(\tau)=N[(1-\beta)A(\tau/N)+\beta B(\tau/N)]$, so that $p(\tau/N)=L(\tau)/\tau$ by \cref{lem:cont}(a). For $t\ge2$ we have $0\le L(\tau)-L(t-1)\le1$ and $L(t-1)\le t-1$, so
+\[
+ \Bigl|\frac{L(\tau)}\tau-\frac{L(t-1)}t\Bigr|\le\frac1{t-1}+(t-1)\Bigl(\frac1{t-1}-\frac1t\Bigr)=\frac1{t-1}+\frac1t\le\frac3t .
+\]
+For $t=1$ the left side is at most $1$. Since $p_t-L(t-1)/t=\beta R_{t-1}/t$, we get from \eqref{eq:H} with $K=1$
+\[
+ R_t=\Bigl(1+\frac\beta t\Bigr)R_{t-1}+\xi_t+\eps_t,\qquad |\eps_t|\le\frac4t,\qquad R_0=0 .
+\]
+For $s\le t$ let $\pi_{s,t}=\prod_{s<r\le t}(1+\beta/r)\le(t/s)^\beta$. Then $R_t=\sum_{s\le t}\pi_{s,t}\xi_s+\sum_{s\le t}\pi_{s,t}\eps_s$. The second sum is at most $4t^\beta(1+\ln t)$. In the first sum the $s$-th term is a martingale difference in an interval of length $\pi_{s,t}$, and
+$\sum_{s\le t}\pi_{s,t}^2\le t^{2\beta}\sum_{s\le t}s^{-2\beta}\le t/(1-2\beta)$. By the Azuma--Hoeffding inequality the first sum exceeds $\sqrt{nt/(1-2\beta)}$ in absolute value with probability at most $2e^{-2n}$. There are $2^n$ sets $S$ and $N$ times $t$, and $2^nN\cdot2e^{-2n}\to0$. So whp for all $S$ and $t$
+\[
+ |R_t|\le\sqrt{\frac{nt}{1-2\beta}}+4t^\beta(1+\ln t),\qquad\text{hence}\qquad |R_N|+2\sum_{t<N}\frac{|R_t|}t\le\frac{5N}{\sqrt{h(1-2\beta)}}+o(N),
+\]
+where we used $n=N/h$ and $\sum_{t<N}t^{-1/2}\le2\sqrt N$. The term $o(N)$ does not depend on $S$.
+
+We have $z_t-z(t/N)=-R_t/t$, and both numbers are in $[-1,1]$, so their squares differ by at most $2|R_t|/t$. Moreover $tz'=a-p-z$ almost everywhere, so $|z'|\le2/t$ and $z^2$ varies by at most $4/t$ on $[\frac tN,\frac{t+1}N]$. With $\int_0^{1/N}z^2\le\frac1N$ this gives
+\[
+ \Bigl|\sum_{t=1}^{N-1}z(t/N)^2-N\int_0^1z(s)^2ds\Bigr|\le1+4(1+\ln N).
+\]
+As $1-\beta\le1$, we obtain $|\gamma Z(S)-N\cQ_\delta(S^*)|\le\gamma\cdot5N/\sqrt{h(1-2\beta)}+o(N)$, and $\gamma=(1-2\beta)/2$, so the main term is at most $\frac52N/\sqrt h$. By \eqref{eq:azuma} with $u=\sqrt{nN}=N/\sqrt h$, whp $|M(S)|\le N/\sqrt h$ for all $S$. Now \cref{lem:identity} gives the claim.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:positive}]
+For fixed $t$ the function $z(t)$ of $S^*$ is linear in the indicator vector of $S$ and vanishes for $S=V$ by \cref{lem:cont}(a). So $S\mapsto D(S)-N\cQ_\delta(S^*)$ is a quadratic form that belongs to a symmetric matrix with row sums $0$. By \cref{lem:two,lem:uniform}, whp for all partitions $\cP$ of $V$ at the same time
+\[
+ \Bigl|\frac1N\sum_{S\in\cP}D(S)-\sum_{S\in\cP}\cQ_\delta(S^*)\Bigr|\le\frac{14}{\sqrt h}+4\eta_n .
+\]
+Hence whp $|\modu(G_n^{h,\delta})-\mu^{(n)}|\le14h^{-1/2}+4\eta_n$, where $\mu^{(n)}$ is the maximum of $\sum_{S\in\cP}\cQ_\delta(S^*)$ over the partitions of $V$. Clearly $\mu^{(n)}\le\mu_\delta$. For the converse let $S_1,\dots,S_k$ be a measurable partition of $[0,1]$. Give each interval
+$(\frac{v-1}n,\frac vn]$ to a set $S_i$ that has the largest measure in it. By Lebesgue's differentiation theorem almost every point of $S_i$ belongs to an interval given to $S_i$ if $n$ is large. So the indicator functions of the new sets converge almost everywhere to those of the $S_i$, and
+$\liminf_n\mu^{(n)}\ge\sum_i\cQ_\delta(S_i)$ by \cref{lem:cont}(c). Hence $\mu^{(n)}\to\mu_\delta$, which proves the first claim.
+
+Let $S_1,\dots,S_k$ be a partition of $[0,1]$. For fixed $t$ the numbers $A(t)/t$ of the $k$ sets are nonnegative with sum $1$, and so are the numbers $B(t)/t$. So the sum of $z(t)^2$ over the sets is at most $2$, and $\mu_\delta\le\gamma(1+2(1-\beta))=2\gamma(1+\gamma)$.
+
+Now let $S=[0,c]$ with $0<c<1$, and let $S'=(c,1]$. As $A$, $B$ and $z$ are linear in $a$ and $z=0$ for $a=1$, the functions $z$ of $S$ and $S'$ differ only in sign, and $\cQ_\delta(S')=\cQ_\delta(S)$. We have $p=1$ on $(0,c]$ and $p(t)=c^{1-\beta}t^{\beta-1}$ for $t>c$. So $\int_0^1ap\,dt=c$, and
+for $\beta>0$
+\[
+ \frac{A(1)+B(1)}2=\frac12\Bigl(2c+c^{1-\beta}\,\frac{1-c^\beta}\beta\Bigr)=\frac{c^{1-\beta}-(1-2\beta)c}{2\beta}=\nu(c),
+\]
+while for $\beta=0$ the value is $c+\frac c2\ln\frac1c$. By \cref{lem:cont}(b), $\cQ_\delta(S)+\cQ_\delta(S')=2(c-\nu(c)^2)$. We have $z(c)=0$, and $tz(t)$ has the derivative $-p(t)<0$ for $t>c$. So $z$ is not identically $0$, and $\cQ_\delta(S)>0$ by \eqref{eq:Q}.
+
+The right side of \eqref{eq:split} is also the limit in probability of the score of the partition of $V$ into $S=\{v:v\le cn\}$ and its complement. For this one set we use the Azuma--Hoeffding inequality with $N^{2/3}$ in place of
+$\sqrt{nt/(1-2\beta)}$ in the proof of \cref{lem:uniform} and with $u=N^{2/3}$ in \eqref{eq:azuma}. This gives $D(S)=N\cQ_\delta(S^*)+o(N)$ whp, and $D(V\setminus S)=D(S)$ by \cref{lem:two}.
+\end{proof}
+
+\section{The lower bound}\label{sec:lower}
+
+\begin{proof}[Proof of \cref{thm:lower}]
+All graphs in the theorem are linear attachment graphs by \cref{lem:models}. Fix $k\ge2$ and a multiple $L$ of $k$. Constants $C$ and constants in $O(\cdot)$ depend on $h$, $\beta$, $K$, $k$ and $L$ only, and may change. We divide the vertices into consecutive \emph{batches} of $L$ vertices. An incomplete last batch changes the score by $O(1/n)$, so we assume that there is
+none. The vertices are coloured with $k$ colours, one batch after the other, as follows. When all edges with sources in the $j$-th batch have been added, let $Y_i(v)$ be the number of edges from the vertex $v$ of this batch to vertices of colour $i$ in earlier batches. Give $v$ a colour $i$ with the largest
+$Y_i(v)$, and choose at random, uniformly and independently, if there are several. Then change the colours of as few vertices of the batch as possible, so that every colour occurs $L/k$ times in it. In the first batch we use any colouring with $L/k$ vertices of each colour.
+
+\emph{Step 1: the colours stay balanced.} Fix a colour $i$. Let $S_i$ be the set of vertices of colour $i$ and let $A_t,B_t$ be its quantities. Let $T_j=(j-1)hL$ be the number of edges before the $j$-th batch and $R_j=B_{T_j}-T_j/k$. By construction $A_{T_j}=T_j/k$, and $A_t=t/k+O(1)$ for all $t$. Let $\cF'_j$ be generated by $\cF_{T_j}$ and the
+colours of the first $j-1$ batches. Let $T_j<t\le T_{j+1}$ with $j\ge2$. The random choices made in the colouring are independent of the graph, and \eqref{eq:H} holds for all of the finitely many sets at once. So we can apply it to the set $S_i'$ of vertices of colour $i$ in the first $j-1$ batches, which is determined by $\cF_j'$, although $S_i'$ is random. The value of $p_t$ for this set is
+$[(1-\beta)T_j/k+\beta B_{T_j}+O(1)]/t$, so
+\begin{equation}\label{eq:colour}
+ \Prob(\text{the target of the $t$-th edge is in }S_i'\mid\cF_{t-1},\cF'_j)=\frac1k+\frac{\beta R_j}{T_j}+O\Bigl(\frac1j\Bigr).
+\end{equation}
+Similarly the $t$-th edge has its target in the $j$-th batch itself with conditional probability $O(1/j)$, since this batch has volume at most $2hL$. Let $\Delta_j=R_{j+1}-R_j$. Then $|\Delta_j|\le hL$, and as $hL/T_j=1/(j-1)$,
+\[
+ \E(\Delta_j\mid\cF'_j)=\frac{\beta R_j}{j-1}+O\Bigl(\frac1j\Bigr).
+\]
+Since $|R_j|\le Cj$, this gives $\E R_{j+1}^2\le(1+\frac{2\beta}{j-1})\E R_j^2+C$ for $j\ge2$. Iterating, we get $\E R_j^2\le Cj^{\max(1,2\beta)}(1+\ln j)$. As $\beta<1$, it follows that $\E|R_j|/j\to0$.
+
+\emph{Step 2: the score.} Equation \eqref{eq:path} holds for every sequence of choices and every set, so we can use it for $S_i$ although this set depends on the graph. Write $a_t^i,b_t^i,x_t^i$ for its quantities. By Step 1 $\E|x_t^i-\frac1k|\to0$ as $t\to\infty$. So, with an error that tends to $0$ in probability,
+the score of the colouring is
+\[
+ \frac1N\sum_{i=1}^k\sum_{t=1}^N\Bigl(a_t^i-\frac1k\Bigr)\Bigl(b_t^i-\frac1k\Bigr)+o(1)=\frac1N\sum_{t=1}^N\Bigl(\sum_{i=1}^ka_t^ib_t^i-\frac1k\Bigr)+o(1)\ge\frac1N\sum_v\Bigl(Y_{\kappa(v)}(v)-\frac hk\Bigr)+o(1),
+\]
+where $\kappa(v)$ is the colour of $v$. For the inequality note that $\sum_ia_t^ib_t^i$ indicates that source and target of the $t$-th edge have the same colour. For $\Gt_n^h$ we also use \eqref{eq:tilde}.
+
+\emph{Step 3: one batch.} Let $\Gamma_j$ be the sum of $Y_{\kappa(v)}(v)-\frac hk$ over the vertices $v$ of the $j$-th batch. By \eqref{eq:colour}, applied to the $hL$ edges of the batch one after the other, the conditional law of the vectors $(Y_1(v),\dots,Y_k(v))$, $v$ in the batch, given $\cF_j'$ has total variation distance
+at most $C(R_j^*+1)/j$, where $R_j^*$ is the largest value of $|R_j|$ over the $k$ colours, from the law of $L$ independent vectors with law $\Mult(h;k)$. For such independent vectors the first choice of colours gives each vertex a uniform colour, by symmetry, independently of the other vertices. The expected number of colour changes is then
+$\E\sum_i(W_i-\frac Lk)^+\le k\sqrt{L/k}=\sqrt{kL}$, where $W_i$ is the number of vertices with first colour $i$ and has variance at most $L/k$. A change lowers $Y_{\kappa(v)}(v)$ by at most $h$. Hence
+\[
+ \E(\Gamma_j\mid\cF'_j)\ge L\Bigl(hl_{h,k}-\frac{h\sqrt k}{\sqrt L}\Bigr)-\frac{C(R_j^*+1)}j .
+\]
+The variables $\Gamma_j-\E(\Gamma_j\mid\cF_j')$ are bounded and uncorrelated, so their average over the $n/L$ batches tends to $0$ in probability. By Step 1, applied to each of the $k$ colours, the averages of $C(R_j^*+1)/j$ tend to $0$ in probability. So by Step 2 whp the score is at least $l_{h,k}-\sqrt{k/L}-\eps/4$. Choose $k$ with
+$l_{h,k}\ge l_h-\eps/4$ and then $L\ge16k/\eps^2$.
+\end{proof}
+
+This also proves the lower bounds in \cref{thm:negative,cor:fixed}.
+
+\section*{Open problems}
+\begin{enumerate}
+\item Let $\alpha_h^-$ and $\alpha_h^+$ be the lower and upper limits of $\sqrt h\,\E\modu(G_n^h)$ as $n\to\infty$. Do $\alpha_h^-$ and $\alpha_h^+$ converge to the same limit as $h\to\infty$, and what is it? By \eqref{eq:path} only the fluctuations of the edge numbers enter. If they can be replaced by Gaussian variables, one is led to the following guess. Let $w_u=(u/n)^{-1/4}$, let $g_{uv}$ be independent
+standard normal variables, and let
+\[
+ P_k=\limsup_{n\to\infty}\frac1{\sqrt2\,n^{3/2}}\,\E\max_\kappa\sum_{u<v}g_{uv}w_uw_v\one\{\kappa(u)=\kappa(v)\},
+\]
+where $\kappa$ runs over the colourings of $\{1,\dots,n\}$ with $k$ colours that are asymptotically equally frequent at every age. We conjecture that both limits are $\sup_kP_k$. For $k=2$ this is a ground state energy of Sherrington--Kirkpatrick type with weights. Dembo, Montanari and Sen~\cite{DMS} carried out such a
+comparison for cuts of sparse random graphs. Here the edges are not independent and the weights are unbounded.
+\item How does $\modu(G_n^h)$ behave as $n\to\infty$ for small $h$? For $h=2$ its lower and upper limits in probability lie between $\frac12$ and $0.78$. In \cref{lem:two} equality requires that no grouping of the parts of an optimal partition into two classes is better than a random one. A bound for partitions into $k$ parts, without the step to two parts, might be smaller.
+\item Does \cref{thm:main} hold for $G_n^{h,\delta}$ for all $h\ge2$ and $-1<\delta<0$? The proof of \cref{thm:negative} needs $h\ge C(1+\delta)^{-2}$. For $\delta$ close to $-1$ and small $h$ the one-step inequality fails numerically for the function $\varphi$ used there, and another correction term would be needed.
+\item What is $\mu_\delta$? In numerical experiments no partition was better than a partition into two or three intervals. For uniform attachment the intervals with end points $0.155$ and $0.331$ give $0.1445$, compared with $0.1417$ in \cref{tab:age}. Is the supremum in \eqref{eq:Q} always attained by finitely many intervals?
+\item What happens if the target is chosen with probability proportional to $f(\deg)$ for a function $f$ that is not affine, for instance $f(k)=k^\alpha$ with $0<\alpha<1$? Then the conditional mean of $b_t$ depends on the degrees of all vertices of $S$, not only on $A_t$ and $B_t$, and \cref{lem:identity} has no direct analogue.
+\end{enumerate}
+
+\section*{Acknowledgments and funding}
+The question studied here is due to L.~Ostroumova Prokhorenkova, P.~Pra\l at and A.~Raigorodskii.
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement
+No.~101041711). It was also supported by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Convex Nexus Capital, by the
+Israel Science Foundation (grant number 2258/19 and ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through
+its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. Convex Nexus Capital is included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+This work is part of the author's research project on AI systems proving mathematical problems. Claude Opus 5.6 (Anthropic) wrote the proofs, the text and the program
+\texttt{check.py}. One separate Claude pass re-derived the proofs in the working notes from which the paper was written. Another one, which was given only the paper and the program, re-derived the proofs in the paper,
+recomputed the tables and compared the cited statements with their sources. No mathematician has read any of the proofs. The checks are not peer review or formal verification.
+The question and the lower bound \eqref{eq:PPR} are due to Prokhorenkova, Pra\l at and Raigorodskii~\cite{PPR}, the step to two parts is due to Dinh and Thai~\cite{DT}, and the use of a union bound over all vertex sets for this model is due to Rybarczyk and Sulkowska~\cite{RS}.
+The author directed the work and is responsible for the content of the paper and for decisions concerning its dissemination.
+
+\begin{thebibliography}{99}
+\bibitem{AKS} V.~Agdur, N.~Kam\v cev and F.~Skerman, \emph{Universal lower bound for community structure of sparse graphs}, preprint, 2023. arXiv:2307.07271
+\bibitem{Azuma} K.~Azuma, \emph{Weighted sums of certain dependent random variables}, Tohoku Math. J. 19 (1967), no.~3, 357--367. \url{https://doi.org/10.2748/tmj/1178243286}
+\bibitem{BRST} B.~Bollob\'as, O.~Riordan, J.~Spencer and G.~Tusn\'ady, \emph{The degree sequence of a scale-free random graph process}, Random Structures Algorithms 18 (2001), no.~3, 279--290.
+\url{https://doi.org/10.1002/rsa.1009}
+\bibitem{DMS} A.~Dembo, A.~Montanari and S.~Sen, \emph{Extremal cuts of sparse random graphs}, Ann. Probab. 45 (2017), no.~2, 1190--1217. \url{https://doi.org/10.1214/15-AOP1084}
+\bibitem{DT} T.~N.~Dinh and M.~T.~Thai, \emph{Finding community structure with performance guarantees in scale-free networks}, in: 2011 IEEE Third International Conference on Privacy, Security, Risk and Trust and 2011 IEEE Third
+International Conference on Social Computing, 2011, 888--891. \url{https://doi.org/10.1109/PASSAT/SocialCom.2011.185}. The numbering of its Lemma~1 is quoted from~\cite{RS}
+\bibitem{FP} Google DeepMind, \emph{Formal papers}, Lean library, 2026, file \texttt{PreferentialAttachment.lean}.
+\url{https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Probability/Combinatorics/PreferentialAttachment.lean}
+\bibitem{Hoeffding} W.~Hoeffding, \emph{Probability inequalities for sums of bounded random variables}, J. Amer. Statist. Assoc. 58 (1963), no.~301, 13--30. \url{https://doi.org/10.1080/01621459.1963.10500830}
+\bibitem{Hof} R.~van der Hofstad, \emph{Random graphs and complex networks, Volume 1}, Cambridge University Press, Cambridge, 2017. \url{https://doi.org/10.1017/9781316779422}
+\bibitem{MRSS} C.~McDiarmid, K.~Rybarczyk, F.~Skerman and M.~Sulkowska, \emph{Note on edge expansion and modularity in preferential attachment graphs}, preprint, 2026. arXiv:2601.05953v1
+\bibitem{MS} C.~McDiarmid and F.~Skerman, \emph{Modularity and random graphs}, preprint, 2025. arXiv:2509.22066v1
+\bibitem{NG} M.~E.~J.~Newman and M.~Girvan, \emph{Finding and evaluating community structure in networks}, Phys. Rev. E 69 (2004), no.~2, 026113. \url{https://doi.org/10.1103/PhysRevE.69.026113}
+\bibitem{PPR} L.~Ostroumova Prokhorenkova, P.~Pra\l at and A.~Raigorodskii, \emph{Modularity of complex networks models}, Internet Math. (2017). \url{https://doi.org/10.24166/im.12.2017}. Numbers of statements refer to arXiv:1701.03141v2
+\bibitem{RS} K.~Rybarczyk and M.~Sulkowska, \emph{Modularity of preferential attachment graphs}, in: 43rd International Symposium on Theoretical Aspects of Computer Science (STACS 2026), LIPIcs 364, 2026, 76:1--76:19.
+\url{https://doi.org/10.4230/LIPIcs.STACS.2026.76}. Numbers of statements refer to arXiv:2501.06771v4
+\end{thebibliography}
+
+\section*{Notation}
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.6\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}@{}}
+\toprule
+Symbol & Meaning & Where\\
+\midrule
+$e(S)$, $\vol(S)$ & number of edges inside $S$; sum of the degrees in $S$ & \cref{sec:intro}\\
+$\modu(G)$, score & maximum of the score over all partitions; the sum in \eqref{eq:mod} & \cref{sec:intro}\\
+$n$, $h$, $N$ & number of vertices, edges sent by each vertex, $N=hn$ & \cref{sec:intro}\\
+whp & with probability tending to $1$ as $n\to\infty$, other parameters fixed & \cref{sec:intro}\\
+$G_n^h$, $\Gt_n^h$, $\Gb_n^h$ & the preferential attachment graph and two variants & \cref{sec:intro}\\
+$G_n^{h,\delta}$ & affine attachment graph; uniform attachment for $\delta=\infty$ & \cref{sec:affineintro}\\
+$\beta$, $\gamma$ & $1/(2+\delta)$ and $\frac12-\beta$ & \eqref{eq:beta}\\
+$I$, $r_h$ & rate function and the solution of $I(r_h)=(\ln2)/h$ & \cref{sec:intro}\\
+$\Mult(h;k)$, $l_{h,k}$, $l_h$ & multinomial law with equal probabilities; lower bounds & \eqref{eq:lh}\\
+$D(S)$ & $e(S)-V_N^2/(4N)$ & \eqref{eq:D}, \eqref{eq:DV}\\
+$a_t$, $b_t$ & indicators that source and target of the $t$-th edge are in $S$ & \cref{sec:two}\\
+$A_t$, $B_t$, $V_t$ & partial sums of $a_t$ and $b_t$, and $A_t+B_t$ & \cref{sec:two}\\
+$\cF_t$, $K$, $p_t$ & past of the process, error constant, approximate conditional mean of $b_t$ & \cref{def:linear}\\
+$x_t$, $q_t$, $z_t$, $\xi_t$ & $V_{t-1}/(2t)$; the mirror image of $p_t$ at $x_t$; $(A_t-B_t)/t$; centred $b_t$ & \cref{sec:identity}\\
+$M(S)$, $Z(S)$, $R(S)$ & martingale, drift and remainder in $D(S)$ & \cref{lem:identity}\\
+$\lambda$, $c(y)$, $\theta_0$, $\theta_1$, $Q$, $g$ & exponent and the functions built from it & \cref{lem:g}\\
+$A(t)$, $B(t)$, $p(t)$, $z(t)$ & limits of $A_t$, $B_t$, $p_t$, $z_t$ for a subset of $[0,1]$ & \eqref{eq:cont}\\
+$\cQ_\delta$, $\mu_\delta$ & limit of $D(S)/N$; supremum over partitions of $[0,1]$ & \eqref{eq:Q}\\
+$\nu(c)$ & half the limiting volume of the oldest $cn$ vertices, divided by $N$ & \eqref{eq:split}\\
+$S^*$ & subset of $[0,1]$ that belongs to a set $S$ of vertices & \cref{sec:positive}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}
