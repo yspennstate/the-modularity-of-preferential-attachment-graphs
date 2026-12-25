@@ -1,5 +1,7 @@
 # The modularity of preferential attachment graphs
 
+Zenodo: [doi:10.5281/zenodo.25627201](https://doi.org/10.5281/zenodo.25627201) (all versions).
+
 Yitzchak Shmalo
 
 Let G(n,h) be the preferential attachment graph with n vertices in which every new vertex sends h edges. The
