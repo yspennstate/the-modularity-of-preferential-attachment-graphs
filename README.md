@@ -15,7 +15,7 @@ or stays near a positive constant as h grows.
 ## Contents
 
 - `paper.tex`: the paper.
-- `paper.pdf`: the compiled paper.
+- [`paper.pdf`](paper.pdf): the compiled paper.
 - `check.py`: numerical checks of the formulas and tables.
 
 ## Running the check
